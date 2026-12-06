@@ -238,20 +238,49 @@ const engine = new Engine(GODOT_CONFIG);
 			displayFailureNotice(missingMsg + missing.join('\n'));
 		}
 	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+		var startWrap = document.createElement('div');
+		startWrap.style.cssText = 'position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(9,11,16,0.92);font-family:-apple-system,sans-serif;text-align:center;padding:24px;';
+		var startBtn = document.createElement('button');
+		startBtn.textContent = 'ИГРАТЬ СО ЗВУКОМ';
+		startBtn.style.cssText = 'font-size:20px;font-weight:800;padding:18px 34px;border-radius:14px;border:2px solid #f0b83a;background:linear-gradient(135deg,#1d2436,#101420);color:#f0b83a;cursor:pointer;box-shadow:0 10px 30px rgba(240,184,58,0.28);';
+		var startHint = document.createElement('p');
+		startHint.textContent = 'Нажми, чтобы запустить игру и включить звук на iPhone / AirPods';
+		startHint.style.cssText = 'color:#aeb6c7;font-size:13px;margin-top:14px;max-width:300px;';
+		startWrap.appendChild(startBtn);
+		startWrap.appendChild(startHint);
+		document.body.appendChild(startWrap);
+
+		function launchBetBreaker() {
+			startBtn.disabled = true;
+			startWrap.remove();
+			try {
+				var AC = window.AudioContext || window.webkitAudioContext;
+				if (AC) {
+					var warm = new AC();
+					if (warm.state === 'suspended' && warm.resume) warm.resume().catch(function(){});
+					var b = warm.createBuffer(1, 1, 22050);
+					var s = warm.createBufferSource();
+					s.buffer = b;
+					s.connect(warm.destination);
+					s.start(0);
 				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+			} catch (e) {}
+			setStatusMode('progress');
+			engine.startGame({
+				'onProgress': function (current, total) {
+					if (current > 0 && total > 0) {
+						statusProgress.value = current;
+						statusProgress.max = total;
+					} else {
+						statusProgress.removeAttribute('value');
+						statusProgress.removeAttribute('max');
+					}
+				},
+			}).then(() => {
+				setStatusMode('hidden');
+			}, displayFailureNotice);
+		}
+		startBtn.addEventListener('click', launchBetBreaker, { once: true });
 	}
 }());
 		</script>
