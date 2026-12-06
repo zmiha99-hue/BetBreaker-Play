@@ -96,6 +96,13 @@
       box-shadow: 0 8px 24px rgba(47, 214, 120, 0.2);
     }
     .btn-android:hover { box-shadow: 0 10px 28px rgba(47, 214, 120, 0.35); }
+    .btn-web {
+      background: linear-gradient(135deg, #332612, #1b140b);
+      border: 2px solid var(--gold);
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(240, 184, 58, 0.2);
+    }
+    .btn-web:hover { box-shadow: 0 10px 28px rgba(240, 184, 58, 0.35); }
     .btn-ios {
       background: linear-gradient(135deg, #172d44, #0f1b2b);
       border: 2px solid var(--cyan);
@@ -169,13 +176,23 @@
       </div>
     </a>
 
-    <a class="card-btn btn-ios" href="play/index.html">
+    <a class="card-btn btn-web" href="play/index.html">
       <div class="btn-title">
-        <span>ИГРАТЬ НА WINDOWS (WEB) / iOS</span>
-        <span class="badge">Браузер</span>
+        <span>ИГРАТЬ В ВЕБ</span>
+        <span class="badge">Windows / ПК</span>
       </div>
       <div class="btn-desc">
-        Запускается прямо в браузере (Chrome, Edge, Firefox, Safari) со звуком. На iPhone может потребоваться выключить беззвучный режим сбоку.
+        Запускается прямо в браузере на компьютере (Chrome, Edge, Firefox) со звуком и озвучкой, без скачивания.
+      </div>
+    </a>
+
+    <a class="card-btn btn-ios" href="play/index.html">
+      <div class="btn-title">
+        <span>iOS (iPhone / iPad) — ИГРАТЬ</span>
+        <span class="badge">Safari</span>
+      </div>
+      <div class="btn-desc">
+        Запускается в Safari (на iPhone выключи беззвучный режим сбоку и коснись экрана; для 100% звука лучше Android APK или ПК). Чтобы поставить как приложение:
       </div>
     </a>
 
