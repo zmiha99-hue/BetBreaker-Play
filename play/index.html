@@ -101,20 +101,35 @@ body {
 <script>
 (function() {
   var ctxs = [];
+  var unlocked = false;
   var OrigAC = window.AudioContext || window.webkitAudioContext;
-  if (OrigAC && OrigAC.prototype) {
-    var origCreateGain = OrigAC.prototype.createGain;
-    if (origCreateGain) {
-      OrigAC.prototype.createGain = function() {
-        if (ctxs.indexOf(this) === -1) ctxs.push(this);
-        return origCreateGain.apply(this, arguments);
-      };
-    }
+  if (OrigAC) {
+    var WrappedAC = function() {
+      var args = Array.prototype.slice.call(arguments);
+      var instance = args.length ? new (Function.prototype.bind.apply(OrigAC, [null].concat(args)))() : new OrigAC();
+      ctxs.push(instance);
+      if (unlocked && instance.state === 'suspended' && instance.resume) {
+        instance.resume().catch(function(){});
+      }
+      if (instance.addEventListener) {
+        instance.addEventListener('statechange', function() {
+          if (unlocked && instance.state === 'suspended' && instance.resume) {
+            instance.resume().catch(function(){});
+          }
+        });
+      }
+      return instance;
+    };
+    WrappedAC.prototype = OrigAC.prototype;
+    try { Object.setPrototypeOf(WrappedAC, OrigAC); } catch (e) {}
+    if (window.AudioContext) window.AudioContext = WrappedAC;
+    if (window.webkitAudioContext) window.webkitAudioContext = WrappedAC;
   }
   window.__bbUnlockAudio = function() {
+    unlocked = true;
     for (var i = 0; i < ctxs.length; i++) {
       var c = ctxs[i];
-      if (c && c.state === 'suspended' && c.resume) {
+      if (c && c.state !== 'running' && c.resume) {
         c.resume().catch(function(){});
       }
     }
@@ -131,7 +146,7 @@ body {
       }
     } catch (e) {}
   };
-  ['touchstart', 'touchend', 'pointerdown', 'click'].forEach(function(ev) {
+  ['touchstart', 'touchend', 'pointerdown', 'mousedown', 'click', 'keydown'].forEach(function(ev) {
     document.addEventListener(ev, window.__bbUnlockAudio, true);
   });
 })();
@@ -155,7 +170,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":92706520,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":97563520,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -279,6 +294,10 @@ const engine = new Engine(GODOT_CONFIG);
 				if (window.__bbUnlockAudio) window.__bbUnlockAudio();
 				engine.start().then(() => {
 					setStatusMode('hidden');
+					if (window.__bbUnlockAudio) {
+						window.__bbUnlockAudio();
+						setTimeout(window.__bbUnlockAudio, 300);
+					}
 				}, displayFailureNotice);
 			}
 			startBtn.addEventListener('click', launchBetBreaker, { once: true });
